@@ -8,7 +8,7 @@ know where a record came from.
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
+from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -16,17 +16,17 @@ from pydantic import BaseModel, Field
 class Lot(BaseModel):
     """Physical and ownership facts about a tax lot (from PLUTO)."""
 
-    address: str | None = None
-    zipcode: str | None = None
-    owner: str | None = None
-    building_class: str | None = None
-    year_built: int | None = None
-    floors: float | None = None
-    residential_units: int | None = None
-    total_units: int | None = None
-    lot_area_sqft: int | None = None
-    building_area_sqft: int | None = None
-    zoning: str | None = None
+    address: Optional[str] = None
+    zipcode: Optional[str] = None
+    owner: Optional[str] = None
+    building_class: Optional[str] = None
+    year_built: Optional[int] = None
+    floors: Optional[float] = None
+    residential_units: Optional[int] = None
+    total_units: Optional[int] = None
+    lot_area_sqft: Optional[int] = None
+    building_area_sqft: Optional[int] = None
+    zoning: Optional[str] = None
 
 
 class Violation(BaseModel):
@@ -34,27 +34,27 @@ class Violation(BaseModel):
 
     id: str
     severity: Literal["A", "B", "C", "I", "unknown"] = "unknown"
-    inspected_on: date | None = None
-    status: str | None = None
+    inspected_on: Optional[date] = None
+    status: Optional[str] = None
     is_open: bool = False
-    description: str | None = None
+    description: Optional[str] = None
 
 
 class Complaint(BaseModel):
     """A 311 service request tied to the lot."""
 
     id: str
-    type: str | None = None
-    descriptor: str | None = None
-    created_on: date | None = None
-    status: str | None = None
+    type: Optional[str] = None
+    descriptor: Optional[str] = None
+    created_on: Optional[date] = None
+    status: Optional[str] = None
 
 
 class SourceStatus(BaseModel):
     name: str
     ok: bool
     records: int = 0
-    error: str | None = None
+    error: Optional[str] = None
 
 
 class Flag(BaseModel):
@@ -67,9 +67,9 @@ class BuildingProfile(BaseModel):
     borough: str
     block: int
     lot_number: int
-    lot: Lot | None = None
-    violations: list[Violation] = Field(default_factory=list)
-    complaints: list[Complaint] = Field(default_factory=list)
-    summary: dict[str, int] = Field(default_factory=dict)
-    flags: list[Flag] = Field(default_factory=list)
-    sources: list[SourceStatus] = Field(default_factory=list)
+    lot: Optional[Lot] = None
+    violations: List[Violation] = Field(default_factory=list)
+    complaints: List[Complaint] = Field(default_factory=list)
+    summary: Dict[str, int] = Field(default_factory=dict)
+    flags: List[Flag] = Field(default_factory=list)
+    sources: List[SourceStatus] = Field(default_factory=list)

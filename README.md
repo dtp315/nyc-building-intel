@@ -29,6 +29,8 @@ address ──► GeoSearch ──► BBL ──┬──► PLUTO (lot + owner)
 
 ## Run it
 
+Requires Python 3.9+.
+
 ```bash
 git clone https://github.com/dtp315/nyc-building-intel.git
 cd nyc-building-intel
