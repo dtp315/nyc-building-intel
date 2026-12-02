@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC Building Intel</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e7e9ee; --muted:#8b93a7;
+          --risk:#ff5d5d; --watch:#ffb547; --info:#5aa9ff; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Segoe UI", Inter, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { margin:0 0 4px; font-size:26px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px; }
+  button { padding:12px 18px; border-radius:10px; border:0; background:var(--info); color:#04121f; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .err { color:var(--risk); margin-top:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:20px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .v { font-size:22px; font-weight:600; margin-top:2px; }
+  h2 { font-size:16px; margin:28px 0 10px; }
+  .flag { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:10px; background:var(--panel); border:1px solid var(--line); margin-bottom:8px; }
+  .dot { width:8px; height:8px; border-radius:50%; margin-top:8px; flex:none; }
+  .risk .dot { background:var(--risk); } .watch .dot { background:var(--watch); } .info .dot { background:var(--info); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); }
+  .sources { color:var(--muted); font-size:13px; margin-top:28px; }
+  .sources span { margin-right:14px; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>NYC Building Intel</h1>
+  <p class="sub">Type any NYC address. Get ownership, building facts, HPD violations and 311 complaints in one place.</p>
+  <form id="f">
+    <input id="q" placeholder="e.g. 350 5th Ave, Manhattan" autocomplete="off" required>
+    <button id="go">Look up</button>
+  </form>
+  <div id="out"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "—" : Number(n).toLocaleString();
+
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("#go"); btn.disabled = true; $("#out").innerHTML = '<p class="muted">Pulling city data…</p>';
+  try {
+    const r = await fetch("/api/search?address=" + encodeURIComponent($("#q").value));
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Lookup failed");
+    render(data);
+  } catch (err) {
+    $("#out").innerHTML = `<p class="err">${esc(err.message)}</p>`;
+  } finally { btn.disabled = false; }
+});
+
+function render(p) {
+  const l = p.lot || {}, s = p.summary;
+  $("#out").innerHTML = `
+    <h2>${esc(l.address || "Unknown address")} <span class="muted">· ${esc(p.borough)} · BBL ${esc(p.bbl)}</span></h2>
+    <div class="grid">
+      ${card("Owner", l.owner)}${card("Year built", l.year_built)}${card("Floors", l.floors)}
+      ${card("Res. units", l.residential_units)}${card("Bldg sq ft", fmt(l.building_area_sqft))}${card("Zoning", l.zoning)}
+    </div>
+    <h2>Takeaways</h2>
+    ${p.flags.map(f => `<div class="flag ${f.level}"><span class="dot"></span><div>${esc(f.message)}</div></div>`).join("")}
+    <div class="grid">
+      ${card("Open violations", s.violations_open)}${card("Open Class C", s.violations_open_class_c)}
+      ${card("311 last 12 mo", s.complaints_last_12_months)}${card("311 all time*", s.complaints_total)}
+    </div>
+    <h2>Open HPD violations</h2>
+    ${table(p.violations.filter(v => v.is_open).slice(0, 25), ["Class","Inspected","Description"],
+        v => [`<span class="pill">${esc(v.severity)}</span>`, esc(v.inspected_on), esc(v.description)])}
+    <h2>Recent 311 complaints</h2>
+    ${table(p.complaints.slice(0, 25), ["Date","Type","Detail","Status"],
+        c => [esc(c.created_on), esc(c.type), esc(c.descriptor), esc(c.status)])}
+    <div class="sources">${p.sources.map(x =>
+      `<span style="color:var(${x.ok ? "--ok" : "--risk"})">● ${esc(x.name)}${x.ok ? ` (${x.records})` : " failed"}</span>`).join("")}
+      <br>*capped at the 500 most recent records per source</div>`;
+}
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${esc(v ?? "—")}</div></div>`;
+const table = (rows, head, cells) => rows.length
+  ? `<table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`
+  : '<p class="muted">None on record.</p>';
+</script>
+</body>
+</html>
