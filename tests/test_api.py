@@ -19,13 +19,13 @@ def test_search_by_address(client):
     r = client.get("/api/search", params={"address": "123 demo ave"})
     assert r.status_code == 200
     body = r.json()
-    assert body["bbl"] == "1099990001"
+    assert body["bbl"] == "1099997501"
     assert body["borough"] == "Manhattan"
     assert body["lot"]["owner"] == "SAMPLE OWNER LLC"
 
 
 def test_lookup_by_bbl(client):
-    assert client.get("/api/buildings/1099990001").status_code == 200
+    assert client.get("/api/buildings/1099997501").status_code == 200
 
 
 def test_bad_bbl_is_422(client):

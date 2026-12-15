@@ -1,0 +1,113 @@
+/* Street-sign green for the address plate; the building diagram uses the colors
+   of Sanborn fire insurance maps (pink brick, yellow frame, blue stone). */
+:root {
+  --ink:#17262b; --quiet:#566a70; --ground:#fff; --wash:#edf2f1; --line:#cbd6d5;
+  --sign:#006747; --sign-dark:#004c35;
+  --person:#eeb0aa; --company:#9cc3da; --trust:#f3d473; --unknown:#dfe5e4;
+  --alert:#b3261e; --watch:#8a5a00;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 Overpass, "Highway Gothic", "Trebuchet MS", sans-serif; }
+h1, h2, p, dl, ul { margin:0; padding:0; }
+h2 { font-size:20px; font-weight:700; line-height:1.3; }
+a { color:var(--sign); }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid #2f7fd1; outline-offset:2px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.quiet { color:var(--quiet); }
+
+.bar { display:flex; gap:12px 28px; align-items:center; flex-wrap:wrap; padding:14px max(28px, calc((100vw - 1264px) / 2)); background:var(--wash); }
+.name { font-weight:800; color:var(--ink); text-decoration:none; }
+#search { display:flex; flex:1 1 380px; max-width:680px; }
+#search input { flex:1; min-width:0; padding:10px 14px; border:1px solid var(--quiet); border-right:0; border-radius:6px 0 0 6px; background:#fff; }
+#search button { padding:10px 20px; border:0; border-radius:0 6px 6px 0; background:var(--sign); color:#fff; font-weight:700; cursor:pointer; }
+#search button:hover { background:var(--sign-dark); }
+#search button:disabled { background:var(--quiet); cursor:wait; }
+
+main { max-width:1320px; margin:0 auto; padding:32px 28px 80px; }
+.start { padding:9vh 0; max-width:640px; }
+.start h1 { font-size:clamp(34px,6vw,60px); font-weight:800; line-height:1.05; letter-spacing:-.02em; margin-bottom:18px; }
+.start p { font-size:19px; max-width:52ch; }
+#message { padding:14px 0; font-weight:600; }
+#message.bad, .bad { color:var(--alert); }
+
+.top { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:36px; align-items:start; }
+.plate { display:inline-block; background:var(--sign); color:#fff; font-size:clamp(24px,3.6vw,40px); font-weight:700; line-height:1.1; padding:14px 20px 10px; border-radius:6px; box-shadow:inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff; }
+#place { margin:12px 0 20px; }
+.facts { display:flex; flex-wrap:wrap; gap:14px 34px; }
+.facts dt { font-size:14px; color:var(--quiet); }
+.facts dd { margin:0; font-weight:700; font-size:18px; }
+.flags { list-style:none; margin-top:20px; display:grid; gap:4px; }
+.flags .risk { color:var(--alert); font-weight:700; }
+.flags .watch { color:var(--watch); font-weight:600; }
+#map { height:260px; border-radius:6px; background:var(--wash); z-index:0; }
+
+.tabs { display:flex; justify-content:space-between; gap:16px; align-items:end; margin:34px 0 24px; border-bottom:2px solid var(--ink); }
+[role=tablist] { display:flex; overflow-x:auto; }
+[role=tab] { border:0; background:none; padding:10px 16px 8px; white-space:nowrap; cursor:pointer; border-radius:6px 6px 0 0; }
+[role=tab]:hover { background:var(--wash); }
+[role=tab][aria-selected=true] { background:var(--ink); color:#fff; font-weight:700; }
+.plain { border:1px solid var(--quiet); background:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; white-space:nowrap; text-decoration:none; color:var(--ink); }
+.plain:hover { background:var(--wash); }
+.tabs .plain { margin-bottom:6px; }
+
+.owners { display:grid; grid-template-columns:minmax(210px,300px) minmax(0,1fr); gap:40px; align-items:start; }
+.owners.one { grid-template-columns:1fr; }
+.tower { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; }
+.floor { display:grid; grid-template-columns:34px 1fr; align-items:center; gap:8px; font-size:13px; }
+.floor > span { text-align:right; color:var(--quiet); font-variant-numeric:tabular-nums; }
+.floor > div { display:flex; gap:2px; border-bottom:2px solid var(--ink); }
+.unit { flex:1 1 0; min-width:0; height:22px; padding:2px 0 0; border:0; cursor:pointer; font-size:12px; line-height:1; overflow:hidden; background:var(--unknown); }
+.unit.person { background:var(--person); } .unit.company { background:var(--company); } .unit.trust_or_estate { background:var(--trust); }
+.unit:hover, .unit.on { background:var(--ink); color:#fff; }
+.unit.dim { opacity:.22; }
+.key { list-style:none; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:14px; margin-top:12px; }
+.key i { display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-1px; }
+
+.tools { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:14px 0; }
+.tools label { font-size:14px; color:var(--quiet); }
+.tools input, .tools select { display:block; padding:7px 10px; border:1px solid var(--quiet); border-radius:6px; background:#fff; color:var(--ink); font-size:16px; }
+.tools .plain { margin-left:auto; background:var(--sign); border-color:var(--sign); color:#fff; font-weight:700; }
+.tools .plain:hover { background:var(--sign-dark); }
+.warn { color:var(--watch); margin-top:6px; max-width:80ch; }
+
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th { text-align:left; font-weight:600; color:var(--quiet); font-size:14px; padding:6px 14px 6px 0; border-bottom:1px solid var(--ink); white-space:nowrap; }
+td { padding:9px 14px 7px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th.num, td.num { text-align:right; padding-right:24px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nowrap { white-space:nowrap; }
+.open { border:0; background:none; padding:0; font-weight:700; color:var(--sign); text-decoration:underline; cursor:pointer; }
+tr.on td { background:var(--wash); border-bottom-color:transparent; }
+tr.detail td { background:var(--wash); padding:4px 18px 18px 0; }
+tr.on td:first-child, tr.detail td { padding-left:14px; }
+.detail .facts dd { font-size:15px; max-width:34ch; }
+.detail p { margin-top:12px; }
+.stats { margin:14px 0 22px; }
+.stats dd { font-size:26px; line-height:1.2; }
+section h2 + p { max-width:78ch; }
+.gap { margin-top:38px; }
+.tag { font-size:13px; font-weight:700; background:var(--trust); padding:2px 7px 0; border-radius:4px; white-space:nowrap; }
+footer { margin-top:44px; font-size:14px; max-width:90ch; }
+
+@media (max-width:860px) {
+  .bar, main { padding-left:16px; padding-right:16px; }
+  .top, .owners { grid-template-columns:minmax(0,1fr); gap:24px; }
+  #map { height:200px; }
+  .tower { position:static; max-height:340px; }
+  .tabs { flex-direction:column-reverse; align-items:stretch; }
+  .tabs .plain { align-self:start; }
+  .tools .plain { margin-left:0; }
+}
+
+/* The client report leaves out owner names and addresses on purpose. */
+@media print {
+  .bar, .tabs, #map, #owners, .tools, .private, #message { display:none !important; }
+  main { padding:0; max-width:none; }
+  .top { display:block; }
+  #history, #comps, #records, #housing { display:block !important; margin-top:26px; }
+  body { font-size:12px; } table { font-size:11px; }
+  .plate { color:#000; background:none; box-shadow:none; padding:0; }
+  tr { break-inside:avoid; } a { color:inherit; text-decoration:none; }
+}

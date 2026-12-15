@@ -17,3 +17,17 @@ jobs:
           python-version: "${{ matrix.python }}"
       - run: pip install -r requirements.txt
       - run: pytest -q
+
+  live:
+    # Real city data. Allowed to fail, since an NYC Open Data outage isn't a bug here.
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/property-records'
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.check_live

@@ -40,6 +40,8 @@ def map_lot(row: dict) -> Lot:
         lot_area_sqft=to_int(row.get("lotarea")),
         building_area_sqft=to_int(row.get("bldgarea")),
         zoning=row.get("zonedist1"),
+        latitude=to_float(row.get("latitude")),
+        longitude=to_float(row.get("longitude")),
     )
 
 
